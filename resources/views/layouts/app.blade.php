@@ -14,7 +14,9 @@
     <header class="navbar">
         <a href="/" class="brand">Kedai Arto</a>
         <nav class="nav-links">
-            <a href="/">Beranda</a>
+            <a href="{{ route('beranda') }}">Beranda</a>
+            <a href="{{ route('menu.index') }}">Menu</a>
+            <a href="{{ route('keranjang.index') }}">Keranjang</a>
         </nav>
     </header>
 
