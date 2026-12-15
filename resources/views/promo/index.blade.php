@@ -34,7 +34,6 @@
             flex-direction: column;
         }
 
-        /* Navbar */
         .navbar {
             background-color: var(--color-burgundy);
             color: var(--color-white);
@@ -91,7 +90,6 @@
             text-decoration: none;
         }
 
-        /* Main Content */
         main {
             flex: 1;
             padding: 48px 24px 64px;
@@ -114,7 +112,6 @@
             max-width: 620px;
         }
 
-        /* Filter Pills */
         .filter-group {
             display: flex;
             flex-wrap: wrap;
@@ -139,7 +136,6 @@
             color: var(--color-white);
         }
 
-        /* Grid Promo */
         .promo-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -229,7 +225,6 @@
             color: var(--color-white);
         }
 
-        /* Cara Pakai Promo */
         .steps-section h2 {
             font-size: 1.4rem;
             font-weight: 800;
@@ -279,7 +274,6 @@
             color: var(--color-taupe);
         }
 
-        /* Footer */
         footer {
             background-color: var(--color-burgundy);
             color: var(--color-white);
@@ -356,7 +350,7 @@
                             <h3>{{ $promo->nama ?: $promo->judul }}</h3>
                             <p>{{ $promo->deskripsi }}</p>
                         </div>
-                        <a href="#promo-{{ $promo->id }}" class="btn-detail">Lihat detail</a>
+                        <a href="{{ route('promo.show', $promo) }}" class="btn-detail">Lihat detail</a>
                     </article>
                 @empty
                     <p>Belum ada promo aktif saat ini.</p>
