@@ -35,6 +35,30 @@ class KeranjangController extends Controller
         return redirect()->route('keranjang.index');
     }
 
+    public function kurangi(Request $request)
+    {
+        $data = $request->validate([
+            'menu_id' => 'required|integer|exists:menu,id',
+        ]);
+
+        $keranjang = session('keranjang', []);
+        $id = (int) $data['menu_id'];
+
+        if (isset($keranjang[$id])) {
+            $jumlah = (int) $keranjang[$id] - 1;
+
+            if ($jumlah > 0) {
+                $keranjang[$id] = $jumlah;
+            } else {
+                unset($keranjang[$id]);
+            }
+
+            session(['keranjang' => $keranjang]);
+        }
+
+        return redirect()->route('keranjang.index');
+    }
+
     public function hapus($id)
     {
         $keranjang = session('keranjang', []);
