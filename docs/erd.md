@@ -46,7 +46,7 @@ erDiagram
         string nomor_pesanan UK
         string nomor_meja
         string metode_bayar "qris | kasir"
-        string status "menunggu_pembayaran | menunggu_konfirmasi | dibayar | diproses | selesai"
+        string status "menunggu_pembayaran | menunggu_konfirmasi | dibayar | diproses | selesai | dibatalkan"
         decimal subtotal
         decimal diskon
         decimal total
@@ -62,7 +62,6 @@ erDiagram
         decimal harga_satuan
         int jumlah
         decimal subtotal
-        timestamps timestamps
     }
     masukan {
         bigint id PK
