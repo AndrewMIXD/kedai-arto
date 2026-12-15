@@ -62,6 +62,7 @@ erDiagram
         decimal harga_satuan
         int jumlah
         decimal subtotal
+        timestamps timestamps
     }
     masukan {
         bigint id PK
