@@ -27,7 +27,7 @@ Prasyarat: Laragon (PHP 8.3+, MySQL, Composer), Git, VS Code.
 2. Clone repo ke folder web Laragon:
    ```
    cd D:\Laragon\www
-   git clone https://github.com/AndrewMIXD/college-appnweb-tubes-kedaiarto.git kedai-arto
+   git clone https://github.com/AndrewMIXD/kedai-arto.git kedai-arto
    cd kedai-arto
    ```
 3. Install dependency:
