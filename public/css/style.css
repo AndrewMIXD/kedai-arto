@@ -552,7 +552,7 @@ select {
 .cart-item {
     min-height: 112px;
     display: grid;
-    grid-template-columns: 72px minmax(140px, 1fr) auto 120px 42px;
+    grid-template-columns: 72px minmax(0, 1fr) auto auto 42px;
     align-items: center;
     gap: 16px;
     border-bottom: 1px solid var(--chip-border);
@@ -640,6 +640,7 @@ select {
 }
 
 .cart-item-subtotal {
+    white-space: nowrap;
     text-align: right;
     font-size: 16px;
     font-weight: 800;
@@ -1142,19 +1143,6 @@ select {
     justify-self: end;
 }
 
-.payment-submit-button {
-    width: 100%;
-    height: 56px;
-    margin-top: 24px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--disabled);
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 700;
-    cursor: not-allowed;
-}
-
 @media (max-width: 960px) {
     .payment-layout {
         grid-template-columns: 1fr;
@@ -1298,6 +1286,18 @@ select {
     cursor: pointer;
 }
 
+.auth-submit:hover,
+.payment-submit-button:hover,
+.qris-submit-button:hover,
+.admin-action-button:hover {
+    background: var(--primary-hover);
+}
+
+.admin-logout-button:hover,
+.qris-back-button:hover {
+    background: var(--chip-border);
+}
+
 .payment-page,
 .qris-page,
 .admin-order-page {
@@ -1319,8 +1319,11 @@ select {
 .payment-page-header h1,
 .qris-page-header h1,
 .admin-order-header h1 {
+    color: var(--primary);
     font-size: 48px;
+    font-weight: 800;
     line-height: 1.1;
+    letter-spacing: -2px;
 }
 
 .payment-page-header p,
@@ -1442,9 +1445,22 @@ select {
 
 .payment-table-select {
     margin-top: 12px;
+    padding-right: 48px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23512327' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+    cursor: pointer;
+}
+
+.auth-form input:focus-visible,
+.payment-table-select:focus-visible {
+    outline: 2px solid var(--muted);
+    outline-offset: 2px;
 }
 
 .payment-method-option {
+    position: relative;
     min-height: 78px;
     display: grid;
     grid-template-columns: 48px minmax(0, 1fr);
@@ -1461,6 +1477,11 @@ select {
 .payment-method-option input {
     position: absolute;
     opacity: 0;
+}
+
+.payment-method-option:has(input:focus-visible) {
+    outline: 2px solid var(--muted);
+    outline-offset: 2px;
 }
 
 .payment-method-option:has(input:checked) {
@@ -1511,6 +1532,14 @@ select {
     padding: 16px;
 }
 
+.qris-status svg {
+    flex: 0 0 auto;
+}
+
+.qris-order-detail h2 {
+    font-size: 16px;
+}
+
 .qris-status p {
     margin-top: 4px;
     color: var(--muted);
@@ -1537,6 +1566,16 @@ select {
 
 .order-status-card {
     max-width: 620px;
+}
+
+.order-status-heading {
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.order-status-card h1 {
+    line-height: 1.15;
+    letter-spacing: -1px;
 }
 
 .order-status-description {
@@ -1611,9 +1650,14 @@ select {
 }
 
 .order-summary {
+    margin-top: 24px;
     border-radius: 24px;
     background: var(--surface);
     padding: 16px;
+}
+
+.order-summary h2 {
+    font-size: 18px;
 }
 
 .order-summary p {
@@ -1660,8 +1704,22 @@ select {
     overflow-wrap: anywhere;
 }
 
+.admin-order-column-heading {
+    gap: 8px;
+}
+
 .admin-order-column-heading h2 {
+    min-width: 0;
     font-size: 16px;
+    line-height: 1.3;
+}
+
+.admin-order-column-heading span {
+    flex: 0 0 auto;
+}
+
+.admin-order-card {
+    overflow: hidden;
 }
 
 .admin-order-card-heading span,
@@ -1689,7 +1747,14 @@ select {
 }
 
 .admin-action-button {
+    height: auto;
+    min-height: 48px;
     margin-top: 14px;
+    padding: 10px 16px;
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
 }
 
 .admin-order-empty {
@@ -1731,6 +1796,7 @@ select {
     .qris-page-header h1,
     .admin-order-header h1 {
         font-size: 38px;
+        letter-spacing: -1.5px;
     }
 
     .admin-order-header {

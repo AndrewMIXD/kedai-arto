@@ -43,7 +43,14 @@
                 <div class="menu-grid">
                     @foreach ($menuGrouped[$kategori] as $item)
                         <article class="menu-card">
-                            <div class="menu-card-photo" aria-hidden="true"></div>
+                            <div class="menu-card-photo" @if (! $item->foto) aria-hidden="true" @endif>
+                                @if ($item->foto)
+                                    <img
+                                        src="{{ asset('storage/' . $item->foto) }}"
+                                        alt="{{ $item->nama }}"
+                                    >
+                                @endif
+                            </div>
 
                             <div class="menu-card-content">
                                 <div>

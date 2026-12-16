@@ -60,7 +60,7 @@
                 <p>KEDAI ARTO PURWOKERTO</p>
             </section>
 
-            <aside class="qris-card qris-payment-card">
+            <aside class="qris-card">
                 <div class="qris-status">
                     <svg
                         viewBox="0 0 24 24"
