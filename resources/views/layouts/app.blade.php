@@ -21,6 +21,7 @@
         $jumlahKeranjang = collect($keranjang)->sum();
     @endphp
 
+    <div class="site-top">
     <div class="announcement-bar">
         <p>Pesan langsung dari meja kamu. Bayar di kasir atau QRIS.</p>
     </div>
@@ -63,6 +64,7 @@
             </nav>
         </div>
     </header>
+    </div>
 
     <main class="container">
         @yield('content')

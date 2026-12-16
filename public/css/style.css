@@ -24,6 +24,10 @@
     padding: 0;
 }
 
+html {
+    scroll-padding-top: 140px;
+}
+
 html,
 body {
     min-height: 100%;
@@ -48,6 +52,12 @@ input,
 textarea,
 select {
     font: inherit;
+}
+
+.site-top {
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
 .announcement-bar {
