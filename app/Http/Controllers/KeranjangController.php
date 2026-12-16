@@ -32,7 +32,7 @@ class KeranjangController extends Controller
         $keranjang[$id] = ($keranjang[$id] ?? 0) + $data['jumlah'];
         session(['keranjang' => $keranjang]);
 
-        return redirect()->route('keranjang.index');
+        return redirect()->back(fallback: route('keranjang.index'));
     }
 
     public function kurangi(Request $request)
@@ -56,7 +56,7 @@ class KeranjangController extends Controller
             session(['keranjang' => $keranjang]);
         }
 
-        return redirect()->route('keranjang.index');
+        return redirect()->back(fallback: route('keranjang.index'));
     }
 
     public function hapus($id)
