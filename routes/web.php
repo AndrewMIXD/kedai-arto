@@ -7,6 +7,7 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PesananController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MejaController;
 
 Route::get('/', [HomeController::class, 'index'])->name('beranda');
 
@@ -35,3 +36,5 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/pesanan/{pesanan}/diproses', [PesananController::class, 'diproses'])->name('admin.pesanan.diproses');
     Route::post('/admin/pesanan/{pesanan}/siap', [PesananController::class, 'siap'])->name('admin.pesanan.siap');
 });
+
+Route::resource('meja', MejaController::class);
