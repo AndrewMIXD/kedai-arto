@@ -1,4 +1,11 @@
 @import 'tailwindcss';
+@theme {
+    --color-burgundy: #5a2327;
+    --color-espresso: #2b1613;
+    --color-sand: #eddccb;
+    --color-taupe: #8a6f63;
+    --color-cream: #faf7f2;
+}
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
