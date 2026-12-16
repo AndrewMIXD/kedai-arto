@@ -47,11 +47,6 @@ class Promo extends Model
         });
     }
 
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
-    }
-
     public function scopeAktif(Builder $q): Builder
     {
         $hariIni = now()->toDateString();
