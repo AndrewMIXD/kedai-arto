@@ -9,6 +9,8 @@ use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\PromoController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\MenuController as AdminMenuController;
+
 
 Route::get('/promo', [PromoController::class, 'index'])->name('promo.index');
 Route::get('/promo/{promo:slug}', [PromoController::class, 'show'])->name('promo.show');
@@ -20,6 +22,7 @@ Route::prefix('admin/promo')->name('admin.promo.')->group(function () {
     Route::patch('/{promo}/toggle', [PromoController::class, 'toggleStatus'])->name('toggle');
     Route::delete('/{promo}', [PromoController::class, 'destroy'])->name('destroy');
 });
+
 
 Route::get('/', [HomeController::class, 'index'])->name('beranda');
 
@@ -50,3 +53,18 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::resource('meja', MejaController::class);
+// Detail Menu Publik
+Route::get('/menu/{menu:slug}', [MenuController::class, 'show'])
+    ->name('menu.show');
+
+// Admin Menu
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('menu', AdminMenuController::class)
+            ->except('show');
+
+        Route::match(['patch', 'get'], 'menu/{id}/toggle-tersedia', [AdminMenuController::class, 'toggleTersedia'])
+            ->whereNumber('id')
+            ->name('menu.toggle-tersedia');
+    });
