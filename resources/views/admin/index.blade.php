@@ -9,6 +9,7 @@
         'non-kopi' => 'Non-Kopi',
         'makanan' => 'Makanan',
         'snack' => 'Snack',
+        'bakso' => 'Bakso',
     ];
 @endphp
 
@@ -49,6 +50,7 @@
 
                     @foreach ($kategoriList as $kat)
                         @php
+                            $katFilterKey = strtolower((string) $kat);
                             $paramsKat = array_filter([
                                 'kategori' => $kat,
                                 'q' => $cari !== '' ? $cari : null,
@@ -57,7 +59,7 @@
                         @endphp
                         <a href="{{ route('admin.menu.index', $paramsKat) }}"
                            class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $aktif ? 'bg-burgundy text-cream' : 'bg-sand/60 text-espresso hover:bg-sand' }}">
-                            {{ $labelKategori[$kat] ?? ucfirst($kat) }}
+                            {{ $labelKategori[$katFilterKey] ?? ucfirst((string) $kat) }}
                         </a>
                     @endforeach
                 </div>
@@ -86,88 +88,120 @@
             </div>
 
             {{-- Daftar Menu --}}
-            <div class="space-y-3">
-                @forelse ($menus as $menu)
-                    <div class="flex flex-col justify-between gap-4 rounded-2xl border border-sand bg-white p-4 shadow-xs sm:flex-row sm:items-center">
-                        <div class="flex min-w-0 items-center gap-3.5">
-                            <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sand bg-cream">
-                                @if ($menu->foto_url)
-                                    <img src="{{ $menu->foto_url }}"
-                                         alt="{{ $menu->nama }}"
-                                         class="h-full w-full object-cover">
-                                @else
-                                    <span class="text-xs font-semibold text-taupe">IMG</span>
-                                @endif
-                            </div>
+            <div class="overflow-hidden rounded-2xl border border-sand bg-white shadow-xs">
+                <div class="divide-y divide-sand/70">
+                    @forelse ($menus as $menu)
+                        @php
+                            $katKey = strtolower((string) $menu->kategori);
+                            $namaMenuLower = strtolower((string) $menu->nama);
+                            $subLower = strtolower((string) ($menu->subkategori ?? ''));
+                            $namaKategori = $labelKategori[$katKey] ?? ucfirst((string) $menu->kategori);
+                            $infoTambahan = $menu->subkategori ?? ($menu->deskripsi ?? null);
 
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h2 class="truncate text-sm font-bold text-espresso sm:text-base">
-                                        {{ $menu->nama }}
-                                    </h2>
+                            $ikonTipe = match (true) {
+                                str_contains($namaMenuLower, 'roti bakar') || str_contains($subLower, 'roti bakar') => 'roti',
+                                in_array($katKey, ['makanan', 'bakso'], true) => 'mangkuk',
+                                $katKey === 'kopi' => 'kopi',
+                                $katKey === 'non-kopi' => 'minuman',
+                                $katKey === 'snack' => 'snack',
+                                default => 'mangkuk',
+                            };
+                        @endphp
 
-                                    @if (!empty($menu->label))
-                                        <span class="rounded-full bg-sand px-2 py-0.5 text-[11px] font-semibold text-burgundy">
-                                            {{ $menu->label }}
-                                        </span>
+                        <div class="flex flex-col justify-between gap-3 px-5 py-4 transition hover:bg-cream/30 sm:flex-row sm:items-center">
+                            <div class="flex min-w-0 items-center gap-3.5">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F7EFE8] text-[#8A4B38]">
+                                    @if (!empty($menu->foto_url))
+                                        <img src="{{ $menu->foto_url }}"
+                                             alt="{{ $menu->nama }}"
+                                             class="h-full w-full rounded-full object-cover">
+                                    @elseif ($ikonTipe === 'kopi')
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 9h12v5a4 4 0 01-4 4H8a4 4 0 01-4-4V9z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 10h2a2 2 0 010 4h-2" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 19h8" />
+                                        </svg>
+                                    @elseif ($ikonTipe === 'minuman')
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5h8l-1 13a2 2 0 01-2 2h-2a2 2 0 01-2-2L8 5z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5l2-2h2" />
+                                        </svg>
+                                    @elseif ($ikonTipe === 'roti')
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 10a4 4 0 014-4h2a4 4 0 014 4v8a1 1 0 01-1 1H8a1 1 0 01-1-1v-8z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 10h10" />
+                                        </svg>
+                                    @elseif ($ikonTipe === 'snack')
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9h12l-1 9a2 2 0 01-2 2H9a2 2 0 01-2-2L6 9z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 9l1.5-3h7L17 9" />
+                                        </svg>
+                                    @else
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16a8 8 0 01-16 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 19h8" />
+                                        </svg>
                                     @endif
                                 </div>
 
-                                <p class="mt-0.5 text-xs text-taupe">
-                                    {{ $labelKategori[strtolower($menu->kategori)] ?? ucfirst($menu->kategori) }}
-                                    @if (!empty($menu->deskripsi))
-                                        <span class="mx-1">•</span>
-                                        <span class="line-clamp-1 inline">{{ $menu->deskripsi }}</span>
-                                    @endif
-                                </p>
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h2 class="truncate text-sm font-bold text-espresso sm:text-base">
+                                            {{ $menu->nama }}
+                                        </h2>
+
+                                        @if (!empty($menu->label))
+                                            <span class="rounded-md bg-sand/80 px-2 py-0.5 text-[11px] font-semibold text-burgundy">
+                                                {{ $menu->label }}
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    <p class="mt-0.5 text-xs text-taupe">
+                                        <span>{{ $namaKategori }}</span>
+                                        @if (!empty($infoTambahan))
+                                            <span class="mx-1">·</span>
+                                            <span class="line-clamp-1 inline">{{ $infoTambahan }}</span>
+                                        @endif
+                                    </p>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-                            <span class="text-sm font-bold text-espresso">
-                                {{ $menu->harga_rp }}
-                            </span>
+                            <div class="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+                                <span class="whitespace-nowrap text-sm font-bold text-espresso">
+                                    {{ $menu->harga_rp }}
+                                </span>
 
-                            {{-- Toggle Tersedia / Habis --}}
-                            <form action="{{ route('admin.menu.toggle-tersedia', $menu->id) }}" method="POST">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit"
-                                        class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition {{ $menu->tersedia ? 'border-burgundy/30 bg-burgundy/10 text-burgundy' : 'border-sand bg-cream text-taupe' }}">
-                                    <span class="inline-block h-3.5 w-6 rounded-full p-0.5 transition {{ $menu->tersedia ? 'bg-burgundy' : 'bg-taupe/40' }}">
-                                        <span class="block h-2.5 w-2.5 rounded-full bg-white transition {{ $menu->tersedia ? 'translate-x-2.5' : 'translate-x-0' }}"></span>
-                                    </span>
-                                    <span>{{ $menu->tersedia ? 'Tersedia' : 'Habis' }}</span>
-                                </button>
-                            </form>
-
-                            {{-- Aksi Edit & Hapus --}}
-                            <div class="flex items-center gap-1.5">
-                                <a href="{{ route('admin.menu.edit', $menu->id) }}"
-                                   title="Edit menu"
-                                   class="rounded-lg border border-sand px-2.5 py-1.5 text-xs font-semibold text-espresso transition hover:bg-sand/50">
-                                    Edit
-                                </a>
-
-                                <form action="{{ route('admin.menu.destroy', $menu->id) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Yakin ingin menghapus menu {{ addslashes($menu->nama) }}?')">
+                                {{-- Toggle Tersedia / Habis --}}
+                                <form action="{{ route('admin.menu.toggle-tersedia', $menu->id) }}" method="POST">
                                     @csrf
-                                    @method('DELETE')
+                                    @method('PATCH')
                                     <button type="submit"
-                                            title="Hapus menu"
-                                            class="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50">
-                                        Hapus
+                                            class="inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition {{ $menu->tersedia ? 'border-burgundy/20 bg-burgundy/10 text-burgundy' : 'border-sand bg-cream text-taupe' }}">
+                                        <span class="inline-block h-3.5 w-6 rounded-full p-0.5 transition {{ $menu->tersedia ? 'bg-burgundy' : 'bg-taupe/40' }}">
+                                            <span class="block h-2.5 w-2.5 rounded-full bg-white transition {{ $menu->tersedia ? 'translate-x-2.5' : 'translate-x-0' }}"></span>
+                                        </span>
+                                        <span>{{ $menu->tersedia ? 'Tersedia' : 'Habis' }}</span>
                                     </button>
                                 </form>
+
+                                {{-- Aksi Edit (Ikon Pensil) --}}
+                                <a href="{{ route('admin.menu.edit', $menu->id) }}"
+                                   title="Edit menu"
+                                   aria-label="Edit {{ $menu->nama }}"
+                                   class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-taupe transition hover:bg-sand/50 hover:text-espresso">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 3.487a2.25 2.25 0 113.182 3.182L7.5 19.213l-4.5 1.125 1.125-4.5L16.862 3.487z" />
+                                    </svg>
+                                </a>
                             </div>
                         </div>
-                    </div>
-                @empty
-                    <div class="rounded-2xl border border-sand bg-white p-8 text-center text-sm text-taupe">
-                        Belum ada data menu yang cocok dengan filter atau pencarian saat ini.
-                    </div>
-                @endforelse
+                    @empty
+                        <div class="p-8 text-center text-sm text-taupe">
+                            Belum ada data menu yang cocok dengan filter atau pencarian saat ini.
+                        </div>
+                    @endforelse
+                </div>
             </div>
         </div>
 
@@ -199,8 +233,11 @@
                     <button type="button"
                             disabled
                             title="Pengaturan QRIS dapat dihubungkan ke tabel pengaturan"
-                            class="w-full cursor-not-allowed rounded-xl border border-sand bg-cream px-4 py-2.5 text-xs font-semibold text-taupe">
-                        Ganti gambar QRIS
+                            class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-sand bg-cream px-4 py-2.5 text-xs font-semibold text-taupe">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <span>Ganti gambar QRIS</span>
                     </button>
                     <p class="mt-2 text-center text-[11px] text-taupe">
                         Gambar ini yang dilihat customer saat bayar QRIS
