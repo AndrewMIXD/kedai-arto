@@ -106,12 +106,12 @@
                     <div class="kelola-item">
                         <div class="kelola-item-kiri">
                             <div class="kelola-thumb">
-                                 @if (!empty($menu->foto_url))
-                                  <img src="{{ $menu->foto_url }}" alt="{{ $menu->nama }}">
-                                   @else
-                                   <x-ikon nama="image" :ukuran="20" />
-                                    @endif
-                                </div>
+                                @if (!empty($menu->foto_url))
+                                    <img src="{{ $menu->foto_url }}" alt="{{ $menu->nama }}">
+                                @else
+                                    <x-ikon nama="image" :ukuran="20" />
+                                @endif
+                            </div>
 
                             <div class="kelola-info">
                                 <div class="kelola-nama-baris">
@@ -171,18 +171,24 @@
                     $qrisPath = 'images/qris-kedai-arto.png';
                 @endphp
                 @if (file_exists(public_path($qrisPath)))
-                    <img src="{{ asset($qrisPath) }}" alt="QRIS Kedai Arto">
+                    <img id="qris-preview-img" src="{{ asset($qrisPath) }}" alt="QRIS Kedai Arto">
                 @else
-                    <div class="kelola-qris-placeholder">QRIS Kedai Arto.png</div>
+                    <div id="qris-preview-placeholder" class="kelola-qris-placeholder">QRIS Kedai Arto.png</div>
+                    <img id="qris-preview-img" src="" alt="Pratinjau QRIS" style="display: none;">
                 @endif
 
-                <p class="kelola-qris-nama">QRIS Kedai Arto.png</p>
+                <p id="qris-nama-file" class="kelola-qris-nama">QRIS Kedai Arto.png</p>
             </div>
 
+            <input type="file"
+                   id="input-gambar-qris"
+                   accept="image/png,image/jpeg,image/webp"
+                   style="display: none;">
+
             <button type="button"
-                    disabled
-                    title="Pengaturan QRIS dapat dihubungkan ke tabel pengaturan"
-                    class="tombol-lunak kelola-qris-tombol">
+                    id="tombol-ganti-qris"
+                    class="tombol-lunak kelola-qris-tombol"
+                    style="cursor: pointer;">
                 <x-ikon nama="upload-simple" :ukuran="18" />
                 <span>Ganti gambar QRIS</span>
             </button>
@@ -205,4 +211,40 @@
         'buka' => $bukaEdit === 'edit-' . $menu->id,
     ])
 @endforeach
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tombolQris = document.getElementById('tombol-ganti-qris');
+    const inputQris = document.getElementById('input-gambar-qris');
+    const namaFileEl = document.getElementById('qris-nama-file');
+    const previewImg = document.getElementById('qris-preview-img');
+    const placeholderEl = document.getElementById('qris-preview-placeholder');
+
+    if (!tombolQris || !inputQris) return;
+
+    tombolQris.addEventListener('click', function () {
+        inputQris.click();
+    });
+
+    inputQris.addEventListener('change', function () {
+        const file = inputQris.files && inputQris.files[0];
+        if (!file) return;
+
+        const objectUrl = URL.createObjectURL(file);
+
+        if (namaFileEl) {
+            namaFileEl.textContent = file.name;
+        }
+
+        if (placeholderEl) {
+            placeholderEl.style.display = 'none';
+        }
+
+        if (previewImg) {
+            previewImg.src = objectUrl;
+            previewImg.style.display = 'block';
+        }
+    });
+});
+</script>
 @endsection
