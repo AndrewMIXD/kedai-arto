@@ -12,12 +12,12 @@ class DetailPesanan extends Model
 
     protected $fillable = [
         'pesanan_id', 'menu_id', 'nama_menu',
-        'harga_satuan', 'jumlah', 'subtotal',
+        'harga_satuan', 'jumlah', 'subtotal', 'opsi', 'catatan',
     ];
 
     protected $casts = [
-        'harga_satuan' => 'decimal:2',
-        'subtotal' => 'decimal:2',
+        'harga_satuan' => 'integer',
+        'subtotal' => 'integer',
     ];
 
     public function pesanan()
@@ -27,6 +27,6 @@ class DetailPesanan extends Model
 
     public function menu()
     {
-        return $this->belongsTo(Menu::class);
+        return $this->belongsTo(Menu::class)->withTrashed();
     }
 }

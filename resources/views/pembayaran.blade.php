@@ -1,176 +1,104 @@
-@extends('layouts.app')
+@extends('layouts.pos')
 
-@section('title', 'Pembayaran | Kedai Arto')
+@section('title', 'Pembayaran')
+
+@php
+    $ikonKategori = ['kopi' => 'coffee', 'non-kopi' => 'pint-glass', 'makanan' => 'bowl-food', 'snack' => 'popcorn'];
+    $kodeDiketik = session('promo_ketik');
+    $pesanGagal = session('promo_gagal', $pesanPromo);
+@endphp
 
 @section('content')
-    <div class="payment-page">
-        <div class="payment-page-header">
-            <div>
-                <h1>Pembayaran</h1>
-                <p>Cek lagi pesanan dan pilih meja sebelum melanjutkan.</p>
+<div class="halaman halaman-bayar">
+    <div class="judul-halaman">
+        <div>
+            <h1>Pembayaran</h1>
+            <p>Cek lagi pesanan {{ session('meja') }} sebelum kamu lanjut bayar.</p>
+        </div>
+        <a href="{{ route('keranjang.index') }}" class="pil">
+            <x-ikon nama="arrow-left" />
+            Ubah Pesanan
+        </a>
+    </div>
+
+    <div class="dua-kolom rata">
+        <section class="panel">
+            <div class="panel-kepala">
+                <div class="judul-baris">
+                    <span class="bulatan"><x-ikon nama="receipt" /></span>
+                    <h2>Ringkasan pesanan</h2>
+                </div>
+                <span class="lencana">{{ $items->sum('jumlah') }} item</span>
             </div>
 
-            <a href="{{ route('keranjang.index') }}" class="payment-back-button">
-                <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="M19 12H5"></path>
-                    <path d="M11 18l-6-6 6-6"></path>
-                </svg>
-                Ubah Pesanan
-            </a>
-        </div>
+            <ul class="daftar-ringkas">
+                @foreach ($items as $item)
+                    <li>
+                        <span class="bulatan putih"><x-ikon :nama="$ikonKategori[$item->menu->kategori] ?? 'fork-knife'" /></span>
+                        <div>
+                            <strong>{{ $item->menu->nama }}</strong>
+                            <span>{{ collect([$item->jumlah . 'x', implode(', ', $item->opsi), $item->catatan])->filter()->implode(' · ') }}</span>
+                        </div>
+                        <b>@rp($item->subtotal)</b>
+                    </li>
+                @endforeach
+            </ul>
 
-        <form
-            action="{{ route('pembayaran.proses') }}"
-            method="POST"
-            class="payment-layout"
-        >
-            @csrf
+            <hr>
 
-            <section class="payment-card payment-summary-card">
-                <div class="payment-card-heading">
-                    <h2>Ringkasan pesanan</h2>
-                    <span class="payment-count-chip">{{ count($items) }} item</span>
-                </div>
+            @if ($diskon)
+                <div class="baris-diskon"><span>Diskon ({{ $promo->kode }})</span><span>-@rp($diskon)</span></div>
+            @endif
 
-                <div class="payment-items">
-                    @foreach ($items as $item)
-                        <article class="payment-item">
-                            <div class="payment-item-icon" aria-hidden="true">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    width="22"
-                                    height="22"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.7"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <path d="M4 7h12v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7z"></path>
-                                    <path d="M16 9h2a3 3 0 0 1 0 6h-2"></path>
-                                </svg>
-                            </div>
+            <div class="total-besar">
+                <span>Total</span>
+                <strong>@rp($total)</strong>
+            </div>
+        </section>
 
-                            <div class="payment-item-info">
-                                <h3>{{ $item->nama }}</h3>
-                                <p>
-                                    {{ $keranjang[$item->id] }}x
-                                    · Rp {{ number_format($item->harga, 0, ',', '.') }}
-                                </p>
-                            </div>
+        <section class="panel">
+            <h2>Metode pembayaran</h2>
 
-                            <strong>
-                                Rp {{ number_format($item->harga * $keranjang[$item->id], 0, ',', '.') }}
-                            </strong>
-                        </article>
-                    @endforeach
-                </div>
-
-                <div class="payment-summary-total">
-                    <span>Total</span>
-                    <strong>Rp {{ number_format($subtotal, 0, ',', '.') }}</strong>
-                </div>
-            </section>
-
-            <section class="payment-card payment-method-card">
-                <h2>Nomor meja</h2>
-
-                <select
-                    name="nomor_meja"
-                    class="payment-table-select"
-                    required
-                >
-                    <option value="">Pilih meja</option>
-                    @foreach ($meja as $nomorMeja)
-                        <option
-                            value="{{ $nomorMeja }}"
-                            @selected(old('nomor_meja') === $nomorMeja)
-                        >
-                            {{ $nomorMeja }}
-                        </option>
-                    @endforeach
-                </select>
-
-                @error('nomor_meja')
-                    <p class="payment-error">{{ $message }}</p>
-                @enderror
-
-                <h2 class="payment-method-title">Metode pembayaran</h2>
-
-                <label class="payment-method-option">
-                    <input
-                        type="radio"
-                        name="metode_bayar"
-                        value="qris"
-                        checked
-                    >
-
-                    <span class="payment-method-icon" aria-hidden="true">
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="22"
-                            height="22"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7"
-                        >
-                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                        </svg>
-                    </span>
-
-                    <span>
-                        <strong>QRIS</strong>
-                        <small>Scan pakai e-wallet atau m-banking</small>
-                    </span>
+            <form action="{{ route('pembayaran.proses') }}" method="POST" id="form-bayar" class="pilih-metode">
+                @csrf
+                <label class="metode">
+                    <input type="radio" name="metode_bayar" value="qris" checked>
+                    <span class="bulatan"><x-ikon nama="qr-code" /></span>
+                    <span class="metode-teks"><strong>QRIS</strong><span>Scan pakai e-wallet atau m-banking</span></span>
+                    <span class="metode-cek"><x-ikon nama="check-circle" /></span>
                 </label>
-
-                <label class="payment-method-option">
-                    <input
-                        type="radio"
-                        name="metode_bayar"
-                        value="kasir"
-                    >
-
-                    <span class="payment-method-icon" aria-hidden="true">
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="22"
-                            height="22"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7"
-                        >
-                            <rect x="3" y="6" width="18" height="12" rx="2"></rect>
-                            <path d="M3 10h18M7 14h3"></path>
-                        </svg>
-                    </span>
-
-                    <span>
-                        <strong>Bayar di kasir</strong>
-                        <small>Bayar tunai atau QRIS langsung di kasir</small>
-                    </span>
+                <label class="metode">
+                    <input type="radio" name="metode_bayar" value="kasir">
+                    <span class="bulatan"><x-ikon nama="cash-register" /></span>
+                    <span class="metode-teks"><strong>Bayar di kasir</strong><span>Bayar tunai atau QRIS langsung di kasir</span></span>
+                    <span class="metode-cek"><x-ikon nama="check-circle" /></span>
                 </label>
+            </form>
 
-                @error('metode_bayar')
-                    <p class="payment-error">{{ $message }}</p>
-                @enderror
+            <div class="promo">
+                <span class="promo-label">Kode promo</span>
+                @if ($promo)
+                    <form action="{{ route('pembayaran.promo.hapus') }}" method="POST" class="promo-baris">
+                        @csrf
+                        @method('DELETE')
+                        <input type="text" value="{{ $promo->kode }}" readonly aria-label="Kode promo">
+                        <button type="submit" class="tombol-lunak">Hapus</button>
+                    </form>
+                    <p class="promo-pesan berhasil"><x-ikon nama="check-circle-garis" :ukuran="16" /> Kode {{ $promo->kode }} dipakai, hemat @rp($diskon)</p>
+                @else
+                    <form action="{{ route('pembayaran.promo') }}" method="POST" @class(['promo-baris', 'gagal' => $pesanGagal])>
+                        @csrf
+                        <input type="text" name="kode" maxlength="40" required value="{{ $kodeDiketik }}" placeholder="Masukkan kode promo" aria-label="Kode promo">
+                        <button type="submit" class="tombol-utama">Pakai</button>
+                    </form>
+                    @if ($pesanGagal)
+                        <p class="promo-pesan gagal"><x-ikon nama="warning-circle" :ukuran="16" /> {{ $pesanGagal }}</p>
+                    @endif
+                @endif
+            </div>
 
-                <button type="submit" class="payment-submit-button">
-                    Lanjut
-                </button>
-            </section>
-        </form>
+            <button type="submit" form="form-bayar" class="tombol-utama lebar">Lanjut</button>
+        </section>
     </div>
+</div>
 @endsection

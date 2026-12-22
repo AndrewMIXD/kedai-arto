@@ -1,252 +1,111 @@
-@extends('layouts.app')
+@extends('layouts.pos')
 
-@section('title', 'Keranjang | Kedai Arto')
+@section('title', 'Keranjang')
 
 @section('content')
-    <div class="cart-page">
-        <div class="cart-page-header">
-            <div>
-                <h1 class="cart-page-title">Keranjang kamu</h1>
-
-                @if (count($items) > 0)
-                    @php
-                        $jumlahJenisMenu = count($items);
-                    @endphp
-                    <p class="cart-page-description">
-                        Periksa daftar pesanan {{ $jumlahJenisMenu }}
-                        {{ $jumlahJenisMenu === 1 ? 'menu' : 'menu' }} sebelum lanjut bayar.
-                    </p>
+<div class="halaman halaman-keranjang">
+    <div class="judul-halaman">
+        <div>
+            <h1>Keranjang kamu</h1>
+            <p>
+                @if ($items->isEmpty())
+                    Pesanan {{ session('meja') ? 'untuk ' . session('meja') : 'kamu' }} akan langsung diteruskan ke kasir.
                 @else
-                    <p class="cart-page-description">
-                        Keranjang kamu masih kosong. Pilih menu untuk membuat pesanan.
-                    </p>
+                    Periksa daftar pesanan {{ session('meja') }} sebelum lanjut bayar.
                 @endif
-            </div>
+            </p>
+        </div>
+        <a href="{{ route('beranda') }}" class="pil">
+            <x-ikon nama="arrow-left" />
+            {{ $items->isEmpty() ? 'Kembali ke Menu' : 'Tambah Menu Lain' }}
+        </a>
+    </div>
 
-            <a href="{{ route('menu.index') }}" class="cart-back-button">
-                <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="M19 12H5"></path>
-                    <path d="M11 18l-6-6 6-6"></path>
-                </svg>
-                <span>Tambah Menu Lain</span>
+    @if ($items->isEmpty())
+        <div class="keranjang-kosong">
+            <img src="{{ asset('images/pos/titik.svg') }}" alt="" width="80" height="80">
+            <div>
+                <h2>Keranjang kamu masih<br>kosong</h2>
+                <p>Belum ada kopi atau camilan yang dipilih. Yuk<br>pilih menu dulu buat nemenin nongkrong.</p>
+            </div>
+            <a href="{{ route('beranda') }}" class="tombol-utama">
+                <x-ikon nama="fork-knife" />
+                Lihat Menu
             </a>
         </div>
-
-        @if (count($items) === 0)
-            <div class="cart-empty">
-                <div class="cart-empty-art" aria-hidden="true">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
+    @else
+        <div class="dua-kolom">
+            <section class="panel daftar-pesan">
+                <div class="panel-kepala">
+                    <div class="judul-baris">
+                        <h2>Daftar pesanan</h2>
+                        <span class="lencana">{{ $items->sum('jumlah') }} menu</span>
+                    </div>
+                    <form action="{{ route('keranjang.kosongkan') }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="tombol-teks"><x-ikon nama="trash" :ukuran="20" /> Kosongkan</button>
+                    </form>
                 </div>
 
-                <h2>Keranjang kamu masih kosong</h2>
-                <p>Belum ada kopi atau camilan yang dipilih. Yuk, pilih menu dulu buat nemenin nongkrong.</p>
-
-                <a href="{{ route('menu.index') }}" class="cart-empty-button">
-                    <svg
-                        viewBox="0 0 24 24"
-                        width="18"
-                        height="18"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
-                        <path d="M4 5h3l2 10h8l2-7H7"></path>
-                        <circle cx="10" cy="19" r="1"></circle>
-                        <circle cx="18" cy="19" r="1"></circle>
-                    </svg>
-                    <span>Lihat Menu</span>
-                </a>
-            </div>
-        @else
-            <div class="cart-layout">
-                <section class="cart-card cart-list-card" aria-labelledby="cart-list-title">
-                    <div class="cart-card-heading">
-                        <div class="cart-card-title-group">
-                            <h2 id="cart-list-title">Daftar pesanan</h2>
-                            <span class="cart-count-chip">
-                                {{ count($items) }} menu
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="cart-items">
-                        @foreach ($items as $item)
-                            @php
-                                $jumlah = $keranjang[$item->id];
-                                $subtotal = $item->harga * $jumlah;
-                            @endphp
-
-                            <article class="cart-item">
-                                <div class="cart-item-photo" aria-hidden="true">
-                                    @if ($item->foto)
-                                        <img
-                                            src="{{ asset('storage/' . $item->foto) }}"
-                                            alt="{{ $item->nama }}"
-                                        >
-                                    @else
-                                        <svg
-                                            viewBox="0 0 24 24"
-                                            width="26"
-                                            height="26"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.6"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M5 8h10v7a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V8z"></path>
-                                            <path d="M15 10h2a3 3 0 0 1 0 6h-2"></path>
-                                            <path d="M8 5c0-1 1-1 1-2M12 5c0-1 1-1 1-2"></path>
-                                        </svg>
-                                    @endif
+                <ul class="daftar-item">
+                    @foreach ($items as $item)
+                        <li>
+                            <div class="item-info">
+                                <img src="{{ $item->menu->foto_url }}" alt="" width="96" height="96">
+                                <div>
+                                    <h3>{{ $item->menu->nama }}</h3>
+                                    <p>{{ $item->menu->sub_grup ?: $item->menu->kategori }}</p>
+                                    <p class="item-detail">{{ collect([implode(', ', $item->opsi), $item->catatan])->filter()->implode(' · ') }}</p>
                                 </div>
-
-                                <div class="cart-item-info">
-                                    <h3>{{ $item->nama }}</h3>
-                                    <p>{{ $item->kategori }}</p>
-                                </div>
-
-                                <div class="cart-item-quantity" aria-label="Jumlah {{ $item->nama }}">
-                                    <form
-                                        action="{{ route('keranjang.kurangi') }}"
-                                        method="POST"
-                                        class="quantity-form"
-                                    >
-                                        @csrf
-                                        <input type="hidden" name="menu_id" value="{{ $item->id }}">
-                                        <button
-                                            type="submit"
-                                            class="quantity-button"
-                                            aria-label="Kurangi satu {{ $item->nama }}"
-                                        >
-                                            −
-                                        </button>
-                                    </form>
-
-                                    <strong>{{ $jumlah }}</strong>
-
-                                    <form
-                                        action="{{ route('keranjang.tambah') }}"
-                                        method="POST"
-                                        class="quantity-form"
-                                    >
-                                        @csrf
-                                        <input type="hidden" name="menu_id" value="{{ $item->id }}">
-                                        <input type="hidden" name="jumlah" value="1">
-                                        <button
-                                            type="submit"
-                                            class="quantity-button"
-                                            aria-label="Tambah satu {{ $item->nama }}"
-                                        >
-                                            +
-                                        </button>
-                                    </form>
-                                </div>
-
-                                <div class="cart-item-subtotal">
-                                    Rp {{ number_format($subtotal, 0, ',', '.') }}
-                                </div>
-
-                                <form
-                                    action="{{ route('keranjang.hapus', $item->id) }}"
-                                    method="POST"
-                                    class="cart-delete-form"
-                                >
+                            </div>
+                            <div class="item-aksi">
+                                @include('partials.stepper-baris')
+                                <strong>@rp($item->subtotal)</strong>
+                                <form action="{{ route('keranjang.hapus', $item->kunci) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
-
-                                    <button
-                                        type="submit"
-                                        class="cart-delete-button"
-                                        aria-label="Hapus {{ $item->nama }} dari keranjang"
-                                        title="Hapus"
-                                    >
-                                        <svg
-                                            viewBox="0 0 24 24"
-                                            width="18"
-                                            height="18"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.8"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M4 7h16"></path>
-                                            <path d="M9 7V4h6v3"></path>
-                                            <path d="M7 7l1 13h8l1-13"></path>
-                                            <path d="M10 11v5M14 11v5"></path>
-                                        </svg>
-                                    </button>
+                                    <button type="submit" class="tombol-hapus" aria-label="Hapus {{ $item->menu->nama }}"><x-ikon nama="trash" /></button>
                                 </form>
-                            </article>
-                        @endforeach
-                    </div>
-                </section>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
 
-                <aside class="cart-card checkout-card" aria-labelledby="checkout-title">
-                    <h2 id="checkout-title">Checkout</h2>
+                <label class="catatan-pesanan">
+                    <span>Catatan untuk barista atau dapur</span>
+                    <input type="text" name="catatan" form="form-lanjut" maxlength="255"
+                           value="{{ old('catatan', session('pemesan.catatan')) }}"
+                           placeholder="Contoh: es dikit aja ya, nasi goreng tanpa seledri...">
+                </label>
+            </section>
 
-                    <div class="checkout-divider"></div>
+            <aside class="panel ringkasan">
+                <div class="panel-kepala">
+                    <h2>Checkout</h2>
+                    <span class="lencana lencana-ikon"><x-ikon nama="picnic-table" :ukuran="20" /> {{ session('meja', 'Pilih meja') }}</span>
+                </div>
 
-                    <dl class="checkout-summary">
-                        <div>
-                            <dt>Subtotal</dt>
-                            <dd>Rp {{ number_format($total, 0, ',', '.') }}</dd>
-                        </div>
+                <form action="{{ route('keranjang.lanjut') }}" method="POST" id="form-lanjut"
+                      data-checkout data-meja="{{ session('meja') ? '1' : '0' }}">
+                    @csrf
+                    <label class="bidang">
+                        <span>Nama pemesan</span>
+                        <input type="text" name="nama_pemesan" maxlength="60" required
+                               value="{{ old('nama_pemesan', session('pemesan.nama_pemesan')) }}" placeholder="Nama kamu">
+                    </label>
 
-                        <div>
-                            <dt>Biaya layanan</dt>
-                            <dd>Gratis</dd>
-                        </div>
+                    <dl class="rincian">
+                        <div><dt>Subtotal ({{ $items->sum('jumlah') }} menu)</dt><dd>@rp($total)</dd></div>
+                        <div><dt>Biaya layanan</dt><dd>Gratis</dd></div>
+                        <div class="rincian-total"><dt>Total bayar</dt><dd>@rp($total)</dd></div>
                     </dl>
 
-                    <div class="checkout-total">
-                        <span>Total bayar</span>
-                        <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong>
-                    </div>
-
-                    <a href="{{ route('pembayaran.index') }}" class="checkout-button">
-                        Lanjut ke pembayaran
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path d="M5 12h14"></path>
-                            <path d="M13 6l6 6-6 6"></path>
-                        </svg>
-                    </a>
-
-                    <p class="checkout-note">
-                        Pilih metode pembayaran pada halaman berikutnya.
-                    </p>
-                </aside>
-            </div>
-        @endif
-    </div>
+                    <button type="submit" class="tombol-utama" @disabled(! session('meja') || blank(old('nama_pemesan', session('pemesan.nama_pemesan'))))>Lanjut ke pembayaran <x-ikon nama="arrow-right-fill" /></button>
+                    <p class="catatan-kecil" data-petunjuk>Metode bayar dipilih di langkah berikutnya.</p>
+                </form>
+            </aside>
+        </div>
+    @endif
+</div>
 @endsection

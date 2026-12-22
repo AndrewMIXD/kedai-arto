@@ -62,4 +62,20 @@ Prasyarat: Laragon (PHP 8.3+, MySQL, Composer), Git, VS Code.
     ```
     lalu buka alamat yang muncul (biasanya http://127.0.0.1:8000).
 
-Tiap kali ada perubahan dari teman, jalankan `git pull` lalu `php artisan migrate`.
+Tiap kali ada perubahan dari teman, jalankan `git pull` lalu `php artisan migrate`. Kalau datanya juga berubah (menu, meja, kode promo), tambahkan `--seed`.
+
+## Halaman POS
+
+| Halaman                   | Alamat         |
+| ------------------------- | -------------- |
+| Pesan menu (customer)     | `/`            |
+| Masuk admin dengan PIN    | `/kasir`       |
+| Antrean pesanan           | `/admin/pesanan` |
+| Kelola menu dan QRIS      | `/admin/menu`  |
+| Kode promo                | `/admin/promo` |
+
+Cuma ada satu role, yaitu admin. PIN untuk data contoh: `123456`. Ganti sebelum dipakai sungguhan.
+
+REST API (baca saja): `/api/menu` dan `/api/pesanan/{nomor_pesanan}`.
+
+Gambar QRIS asli diupload lewat halaman Kelola menu.

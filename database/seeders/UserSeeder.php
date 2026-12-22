@@ -12,16 +12,15 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(['email' => 'admin@kedaiarto.test'], [
+        $admin = User::firstOrCreate(['email' => 'admin@kedaiarto.test'], [
             'name' => 'Admin Kedai Arto',
             'password' => 'password',
             'role' => 'admin',
         ]);
 
-        User::firstOrCreate(['email' => 'kasir@kedaiarto.test'], [
-            'name' => 'Kasir Kedai Arto',
-            'password' => 'password',
-            'role' => 'kasir',
-        ]);
+        // PIN untuk layar /kasir (khusus data contoh)
+        if (! $admin->pin) {
+            $admin->update(['pin' => '123456']);
+        }
     }
 }

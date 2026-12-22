@@ -10,86 +10,83 @@ class PesananController extends Controller
 {
     public function status(Pesanan $pesanan)
     {
-        $pesanan->load('detail');
+        // Cuma pemesan (dari browser yang sama) atau admin yang boleh lihat
+        abort_unless(
+            in_array($pesanan->nomor_pesanan, session('pesananku', []))
+                || Auth::user()?->role === 'admin',
+            404
+        );
 
         return view('pesanan.status', [
-            'pesanan' => $pesanan,
+            'pesanan' => $pesanan->load('detail'),
         ]);
     }
 
-    public function adminIndex()
+    public function adminIndex(Request $request)
     {
-        abort_unless(
-            in_array(Auth::user()->role, ['admin', 'kasir']),
-            403
-        );
+        $metode = $request->query('metode');
 
-        $pesanan = Pesanan::with('detail')
-            ->latest()
+        $aktif = Pesanan::with('detail')
+            ->whereNot('status', 'selesai')
+            ->latest('id')
             ->get();
 
+        $tampil = in_array($metode, ['qris', 'kasir'])
+            ? $aktif->where('metode_bayar', $metode)
+            : $aktif;
+
         return view('admin.pesanan', [
-            'pesanan' => $pesanan,
+            'kolom' => [
+                'menunggu' => [
+                    'judul' => 'Menunggu konfirmasi',
+                    'ikon' => 'hourglass',
+                    'pesanan' => $tampil->whereIn('status', ['menunggu_pembayaran', 'menunggu_konfirmasi', 'belum_diterima']),
+                ],
+                'dibayar' => ['judul' => 'Dibayar', 'ikon' => 'check-circle-garis', 'pesanan' => $tampil->where('status', 'dibayar')],
+                'diproses' => ['judul' => 'Diproses', 'ikon' => 'cooking-pot', 'pesanan' => $tampil->where('status', 'diproses')],
+                'siap' => ['judul' => 'Siap diambil', 'ikon' => 'shopping-bag', 'pesanan' => $tampil->where('status', 'siap_diambil')],
+            ],
+            'metode' => $metode,
+            'jumlah' => [
+                'semua' => $aktif->count(),
+                'qris' => $aktif->where('metode_bayar', 'qris')->count(),
+                'kasir' => $aktif->where('metode_bayar', 'kasir')->count(),
+            ],
         ]);
     }
 
     public function konfirmasi(Pesanan $pesanan)
     {
-        $this->pastikanAdminKasir();
+        $pesanan->pindahKe('dibayar', ['dikonfirmasi_oleh' => Auth::id()]);
 
-        abort_unless(
-            in_array($pesanan->status, [
-                'menunggu_pembayaran',
-                'menunggu_konfirmasi',
-            ]),
-            422
-        );
+        return back();
+    }
 
-        $pesanan->update([
-            'status' => 'dibayar',
-            'dikonfirmasi_oleh' => Auth::id(),
-        ]);
+    public function tolak(Pesanan $pesanan)
+    {
+        $pesanan->pindahKe('belum_diterima');
 
-        return back()->with('success', 'Pembayaran berhasil dikonfirmasi.');
+        return back();
     }
 
     public function diproses(Pesanan $pesanan)
     {
-        $this->pastikanAdminKasir();
+        $pesanan->pindahKe('diproses');
 
-        abort_unless(
-            $pesanan->status === 'dibayar',
-            422
-        );
-
-        $pesanan->update([
-            'status' => 'diproses',
-        ]);
-
-        return back()->with('success', 'Pesanan sedang diproses.');
+        return back();
     }
 
     public function siap(Pesanan $pesanan)
     {
-        $this->pastikanAdminKasir();
+        $pesanan->pindahKe('siap_diambil');
 
-        abort_unless(
-            $pesanan->status === 'diproses',
-            422
-        );
-
-        $pesanan->update([
-            'status' => 'siap_diambil',
-        ]);
-
-        return back()->with('success', 'Pesanan siap diambil.');
+        return back();
     }
 
-    private function pastikanAdminKasir(): void
+    public function selesai(Pesanan $pesanan)
     {
-        abort_unless(
-            in_array(Auth::user()->role, ['admin', 'kasir']),
-            403
-        );
+        $pesanan->pindahKe('selesai');
+
+        return back();
     }
 }
