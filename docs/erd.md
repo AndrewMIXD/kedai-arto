@@ -15,7 +15,7 @@ erDiagram
         string name
         string email UK
         string password
-        string role "admin | kasir"
+        string role "admin"
         timestamps timestamps
     }
     menu {

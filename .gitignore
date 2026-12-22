@@ -28,3 +28,6 @@ Thumbs.db
 
 # Windows
 desktop.ini
+
+# Gambar yang diupload lewat halaman admin
+/public/uploads

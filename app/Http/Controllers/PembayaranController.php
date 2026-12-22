@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\DetailPesanan;
-use App\Models\Menu;
+use App\Models\Pengaturan;
 use App\Models\Pesanan;
+use App\Models\Promo;
+use App\Support\Keranjang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -12,143 +13,181 @@ class PembayaranController extends Controller
 {
     public function index()
     {
-        $keranjang = session('keranjang', []);
+        $items = Keranjang::isi();
 
-        if (empty($keranjang)) {
-            return redirect()
-                ->route('keranjang.index')
-                ->with('error', 'Keranjang masih kosong.');
+        if ($items->isEmpty()) {
+            return redirect()->route('keranjang.index');
         }
 
-        $items = Menu::whereIn('id', array_keys($keranjang))->get();
-
-        $subtotal = 0;
-
-        foreach ($items as $item) {
-            $subtotal += $item->harga * $keranjang[$item->id];
+        if (! session('pemesan') || ! session('meja')) {
+            return redirect()->route('keranjang.index')->with('toast', 'Lengkapi nama dan meja dulu ya');
         }
 
-        $meja = collect(range(1, 7))->map(
-            fn ($nomor) => 'Meja ' . $nomor
-        );
+        $subtotal = $items->sum('subtotal');
+        [$promo, $pesanPromo] = $this->promoAktif($subtotal);
+        $diskon = $promo?->hitungDiskon($subtotal) ?? 0;
 
         return view('pembayaran', [
             'items' => $items,
-            'keranjang' => $keranjang,
             'subtotal' => $subtotal,
-            'meja' => $meja,
+            'promo' => $promo,
+            'pesanPromo' => $pesanPromo,
+            'diskon' => $diskon,
+            'total' => $subtotal - $diskon,
         ]);
+    }
+
+    public function pakaiPromo(Request $request)
+    {
+        $data = $request->validate(['kode' => 'required|string|max:40']);
+        $kode = strtoupper(trim($data['kode']));
+
+        $promo = Promo::where('kode', $kode)->first();
+        $alasan = $promo
+            ? $promo->alasanDitolak(Keranjang::isi()->sum('subtotal'))
+            : 'Kode tidak ditemukan atau sudah kedaluwarsa';
+
+        if ($alasan) {
+            session()->forget('kode_promo');
+
+            return back()->with(['promo_gagal' => $alasan, 'promo_ketik' => $kode]);
+        }
+
+        session(['kode_promo' => $promo->kode]);
+
+        return back();
+    }
+
+    public function hapusPromo()
+    {
+        session()->forget('kode_promo');
+
+        return back();
     }
 
     public function proses(Request $request)
     {
         $data = $request->validate([
-            'nomor_meja' => ['required', 'string', 'regex:/^Meja (1|2|3|4|5|6|7)$/'],
             'metode_bayar' => ['required', 'in:qris,kasir'],
         ]);
 
-        $keranjang = session('keranjang', []);
+        $items = Keranjang::isi();
+        $pemesan = session('pemesan');
+        $meja = session('meja');
 
-        if (empty($keranjang)) {
+        if ($items->isEmpty() || ! $pemesan || ! $meja) {
+            return redirect()->route('keranjang.index');
+        }
+
+        // Ada menu yang habis atau dihapus setelah masuk keranjang
+        $habis = $items->filter(fn ($item) => ! $item->menu->tersedia);
+
+        if ($habis->isNotEmpty() || $items->count() !== count(Keranjang::mentah())) {
+            $habis->each(fn ($item) => Keranjang::hapus($item->kunci));
+
             return redirect()
                 ->route('keranjang.index')
-                ->with('error', 'Keranjang masih kosong.');
+                ->with('toast', 'Ada menu yang baru saja habis, cek keranjangmu lagi');
         }
 
-        $items = Menu::whereIn('id', array_keys($keranjang))->get();
-
-        if ($items->count() !== count($keranjang)) {
-            session()->forget('keranjang');
-
-            return redirect()
-                ->route('menu.index')
-                ->with('error', 'Ada menu yang tidak lagi tersedia.');
-        }
-
-        $pesanan = DB::transaction(function () use ($data, $keranjang, $items) {
-            $subtotal = 0;
-
-            foreach ($items as $item) {
-                $subtotal += $item->harga * $keranjang[$item->id];
-            }
+        $pesanan = DB::transaction(function () use ($data, $items, $pemesan, $meja) {
+            $subtotal = $items->sum('subtotal');
+            [$promo] = $this->promoAktif($subtotal, kunci: true);
+            $diskon = $promo?->hitungDiskon($subtotal) ?? 0;
 
             $pesanan = Pesanan::create([
-                'nomor_pesanan' => $this->buatNomorPesanan(),
-                'nomor_meja' => $data['nomor_meja'],
+                'nomor_pesanan' => Pesanan::nomorBaru(),
+                'nomor_meja' => $meja,
+                'nama_pemesan' => $pemesan['nama_pemesan'],
+                'catatan' => $pemesan['catatan'] ?? null,
                 'metode_bayar' => $data['metode_bayar'],
-                'status' => $data['metode_bayar'] === 'qris'
-                    ? 'menunggu_pembayaran'
-                    : 'menunggu_pembayaran',
+                'status' => 'menunggu_pembayaran',
                 'subtotal' => $subtotal,
-                'diskon' => 0,
-                'total' => $subtotal,
-                'promo_id' => null,
-                'dikonfirmasi_oleh' => null,
+                'diskon' => $diskon,
+                'total' => $subtotal - $diskon,
+                'promo_id' => $promo?->id,
             ]);
 
             foreach ($items as $item) {
-                $jumlah = $keranjang[$item->id];
-
-                DetailPesanan::create([
-                    'pesanan_id' => $pesanan->id,
-                    'menu_id' => $item->id,
-                    'nama_menu' => $item->nama,
-                    'harga_satuan' => $item->harga,
-                    'jumlah' => $jumlah,
-                    'subtotal' => $item->harga * $jumlah,
+                $pesanan->detail()->create([
+                    'menu_id' => $item->menu->id,
+                    'nama_menu' => $item->menu->nama,
+                    'harga_satuan' => $item->harga_satuan,
+                    'jumlah' => $item->jumlah,
+                    'subtotal' => $item->subtotal,
+                    'opsi' => implode(', ', $item->opsi) ?: null,
+                    'catatan' => $item->catatan ?: null,
                 ]);
             }
 
             return $pesanan;
         });
 
-        session()->forget('keranjang');
+        Keranjang::kosongkan();
+        session()->push('pesananku', $pesanan->nomor_pesanan);
 
-        if ($pesanan->metode_bayar === 'qris') {
-            return redirect()->route('pembayaran.qris', $pesanan);
-        }
-
-        return redirect()->route('pesanan.status', $pesanan);
+        return $pesanan->metode_bayar === 'qris'
+            ? redirect()->route('pembayaran.qris', $pesanan)
+            : redirect()->route('pesanan.status', $pesanan);
     }
 
     public function qris(Pesanan $pesanan)
     {
-        abort_if(
-            $pesanan->metode_bayar !== 'qris',
-            404
-        );
+        $this->pastikanMilikSaya($pesanan);
+        abort_if($pesanan->metode_bayar !== 'qris', 404);
+
+        if (! in_array($pesanan->status, ['menunggu_pembayaran', 'belum_diterima'])) {
+            return redirect()->route('pesanan.status', $pesanan);
+        }
 
         return view('pembayaran.qris', [
-            'pesanan' => $pesanan,
+            'pesanan' => $pesanan->load('detail'),
+            'gambarQris' => Pengaturan::where('kunci', 'qris_gambar')->value('nilai'),
+            'namaMerchant' => Pengaturan::where('kunci', 'nama_merchant')->value('nilai') ?: 'Kedai Arto Purwokerto',
         ]);
     }
 
-    public function dibayar(Request $request, Pesanan $pesanan)
+    // Tombol "Saya Sudah Bayar"
+    public function dibayar(Pesanan $pesanan)
     {
-        abort_if(
-            $pesanan->metode_bayar !== 'qris'
-            || $pesanan->status !== 'menunggu_pembayaran',
-            404
-        );
+        $this->pastikanMilikSaya($pesanan);
+        abort_if($pesanan->metode_bayar !== 'qris', 404);
 
-        $pesanan->update([
-            'status' => 'menunggu_konfirmasi',
-        ]);
+        $pesanan->pindahKe('menunggu_konfirmasi');
 
         return redirect()->route('pesanan.status', $pesanan);
     }
 
-    private function buatNomorPesanan(): string
+    // Tombol "Ganti Metode" di halaman QRIS: pindah jadi bayar di kasir
+    public function gantiMetode(Pesanan $pesanan)
     {
-        do {
-            $nomor = 'ART-' . now()->format('His') . '-' . str_pad(
-                (string) random_int(1, 999),
-                3,
-                '0',
-                STR_PAD_LEFT
-            );
-        } while (Pesanan::where('nomor_pesanan', $nomor)->exists());
+        $this->pastikanMilikSaya($pesanan);
+        abort_unless(in_array($pesanan->status, ['menunggu_pembayaran', 'belum_diterima']), 422);
 
-        return $nomor;
+        $pesanan->update(['metode_bayar' => 'kasir', 'status' => 'menunggu_pembayaran']);
+
+        return redirect()
+            ->route('pesanan.status', $pesanan)
+            ->with('toast', 'Metode diganti ke bayar di kasir');
+    }
+
+    // Kode promo di session dicek ulang setiap kali dipakai
+    private function promoAktif(int $subtotal, bool $kunci = false): array
+    {
+        $kode = session('kode_promo');
+
+        if (! $kode) {
+            return [null, null];
+        }
+
+        $promo = Promo::where('kode', $kode)->when($kunci, fn ($q) => $q->lockForUpdate())->first();
+        $alasan = $promo ? $promo->alasanDitolak($subtotal) : 'Kode tidak ditemukan atau sudah kedaluwarsa';
+
+        return $alasan ? [null, $alasan] : [$promo, null];
+    }
+
+    private function pastikanMilikSaya(Pesanan $pesanan): void
+    {
+        abort_unless(in_array($pesanan->nomor_pesanan, session('pesananku', [])), 404);
     }
 }

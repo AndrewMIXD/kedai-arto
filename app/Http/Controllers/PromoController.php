@@ -9,31 +9,36 @@ class PromoController extends Controller
 {
     public function index()
     {
-        return view('promo.index', ['promos' => Promo::latest()->get()]);
+        return view('promo.index', ['promos' => Promo::where('tampil_publik', true)->latest()->get()]);
     }
 
     public function show(Promo $promo)
     {
-        $promoLainnya = Promo::where('id', '!=', $promo->id)->latest()->take(2)->get();
+        abort_unless($promo->tampil_publik, 404);
+
+        $promoLainnya = Promo::where('tampil_publik', true)->where('id', '!=', $promo->id)->latest()->take(2)->get();
 
         return view('promo.show', compact('promo', 'promoLainnya'));
     }
 
-    public function adminIndex()
+    public function adminIndex(Request $request)
     {
-        return view('admin.promo.index', ['promos' => Promo::latest()->get()]);
+        return view('admin.promo.index', [
+            'promos' => Promo::orderByDesc('status_aktif')->orderByDesc('tanggal_selesai')->orderBy('id')->get(),
+            'edit' => $request->integer('edit'),
+        ]);
     }
 
     public function store(Request $request)
     {
         $payload = $this->validatedPromoData($request);
 
+        $payload['tagline'] ??= 'Promo spesial Kedai Arto.';
+        $payload['deskripsi'] ??= 'Nikmati potongan spesial untuk menu pilihan di Kedai Arto.';
+
+        // Kode dari kasir tidak otomatis muncul di halaman promo publik
         Promo::create($payload + [
-            'tagline' => $payload['tagline'] ?? 'Promo spesial Kedai Arto.',
-            'deskripsi' => $payload['deskripsi'] ?? 'Nikmati potongan spesial untuk menu pilihan di Kedai Arto.',
-            'hari_berlaku' => $payload['hari_berlaku'] ?? 'Senin–Jumat',
-            'jam_mulai' => $payload['jam_mulai'] ?? '12.30',
-            'jam_selesai' => $payload['jam_selesai'] ?? '17.00',
+            'tampil_publik' => false,
             'aktif' => true,
             'status_aktif' => true,
         ]);
@@ -44,6 +49,11 @@ class PromoController extends Controller
     public function update(Request $request, Promo $promo)
     {
         $payload = $this->validatedPromoData($request, $promo);
+
+        // Nama dan judul promo publik jangan tertimpa kode kalau form tidak mengirimnya
+        if (! $request->filled('nama') && ! $request->filled('judul')) {
+            unset($payload['nama'], $payload['judul']);
+        }
 
         $promo->update($payload);
 
@@ -73,20 +83,30 @@ class PromoController extends Controller
     {
         $uniqueKode = 'unique:promo,kode' . ($promo ? ',' . $promo->id : '');
 
+        // Angka boleh diketik "Rp 30.000" atau "15%"
+        foreach (['nilai', 'min_belanja', 'batas_pemakaian'] as $kolom) {
+            $angka = preg_replace('/\D/', '', (string) $request->input($kolom));
+            $request->merge([$kolom => $angka === '' ? null : $angka]);
+        }
+
+        $persen = $request->input('tipe_diskon') === 'persen';
+
         $v = $request->validate([
             'kode' => 'required|string|max:40|' . $uniqueKode,
             'nama' => 'nullable|string|max:120',
             'judul' => 'nullable|string|max:120',
             'tagline' => 'nullable|string|max:200',
             'deskripsi' => 'nullable|string|max:1000',
-            'tipe_diskon' => 'required|string|max:30',
-            'nilai' => 'required|numeric|min:0',
+            'tipe_diskon' => 'required|in:persen,nominal',
+            'nilai' => 'required|integer|min:1|max:' . ($persen ? 100 : 10000000),
+            'min_belanja' => 'nullable|integer|min:0',
+            'batas_pemakaian' => 'nullable|integer|min:1',
             'potongan' => 'nullable|string|max:60',
             'hari_berlaku' => 'nullable|string|max:80',
             'jam_mulai' => 'nullable|string|max:20',
             'jam_selesai' => 'nullable|string|max:20',
-            'tanggal_mulai' => 'nullable|date',
-            'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
+            'tanggal_mulai' => 'required|date',
+            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
             'syarat' => 'nullable|string|max:1000',
             'cara_klaim' => 'nullable|string|max:1000',
         ]);
@@ -94,9 +114,9 @@ class PromoController extends Controller
         $kodeBersih = strtoupper(trim($v['kode']));
         $judulPromo = $v['judul'] ?? ($v['nama'] ?? ('Promo ' . $kodeBersih));
         $potonganLabel = $v['potongan'] ?? (
-            str_contains(strtolower($v['tipe_diskon']), 'nominal') || str_contains(strtolower($v['tipe_diskon']), 'rp')
+            $v['tipe_diskon'] === 'nominal'
                 ? 'Rp ' . number_format((float) $v['nilai'], 0, ',', '.')
-                : rtrim(rtrim((string) $v['nilai'], '0'), '.') . '%'
+                : ((int) $v['nilai']) . '%'
         );
 
         return [
@@ -107,6 +127,8 @@ class PromoController extends Controller
             'deskripsi' => $v['deskripsi'] ?? $promo?->deskripsi,
             'tipe_diskon' => $v['tipe_diskon'],
             'nilai' => $v['nilai'],
+            'min_belanja' => $v['min_belanja'] ?? null,
+            'batas_pemakaian' => $v['batas_pemakaian'] ?? null,
             'potongan' => $potonganLabel,
             'hari_berlaku' => $v['hari_berlaku'] ?? $promo?->hari_berlaku,
             'jam_mulai' => $v['jam_mulai'] ?? $promo?->jam_mulai,

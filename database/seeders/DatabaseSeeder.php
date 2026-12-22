@@ -2,13 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
@@ -19,6 +16,7 @@ class DatabaseSeeder extends Seeder
             MenuSeeder::class,
             PromoSeeder::class,
             PengaturanSeeder::class,
+            PosSeeder::class,
         ]);
     }
 }

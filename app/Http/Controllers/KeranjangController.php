@@ -3,68 +3,119 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
+use App\Support\Keranjang;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class KeranjangController extends Controller
 {
     public function index()
     {
-        $keranjang = session('keranjang', []);
-        $items = Menu::whereIn('id', array_keys($keranjang))->get();
+        $items = Keranjang::isi();
 
-        $total = 0;
-        foreach ($items as $menu) {
-            $total += $menu->harga * $keranjang[$menu->id];
-        }
-
-        return view('keranjang', compact('items', 'keranjang', 'total'));
+        return view('keranjang', [
+            'items' => $items,
+            'total' => $items->sum('subtotal'),
+        ]);
     }
 
     public function tambah(Request $request)
     {
         $data = $request->validate([
-            'menu_id' => 'required|exists:menu,id',
-            'jumlah' => 'required|integer|min:1|max:99',
+            'menu_id' => 'required|integer',
+            'jumlah' => 'nullable|integer|min:1|max:99',
+            'opsi' => 'nullable|array',
+            'opsi.*' => 'nullable|string|max:60',
+            'catatan' => 'nullable|string|max:120',
         ]);
 
-        $keranjang = session('keranjang', []);
-        $id = $data['menu_id'];
-        $keranjang[$id] = ($keranjang[$id] ?? 0) + $data['jumlah'];
-        session(['keranjang' => $keranjang]);
+        $menu = Menu::tersedia()->find($data['menu_id']);
 
-        return redirect()->route('keranjang.index');
-    }
-
-    public function kurangi(Request $request)
-    {
-        $data = $request->validate([
-            'menu_id' => 'required|integer|exists:menu,id',
-        ]);
-
-        $keranjang = session('keranjang', []);
-        $id = (int) $data['menu_id'];
-
-        if (isset($keranjang[$id])) {
-            $jumlah = (int) $keranjang[$id] - 1;
-
-            if ($jumlah > 0) {
-                $keranjang[$id] = $jumlah;
-            } else {
-                unset($keranjang[$id]);
-            }
-
-            session(['keranjang' => $keranjang]);
+        if (! $menu) {
+            return back()->with('toast', 'Maaf, menu ini lagi habis');
         }
 
-        return redirect()->route('keranjang.index');
+        $opsi = $this->opsiSah($menu, array_filter($data['opsi'] ?? []));
+
+        Keranjang::tambah($menu, $data['jumlah'] ?? 1, $opsi, $data['catatan'] ?? null);
+
+        return back()->with('toast', 'Ditambahkan ke keranjang');
     }
 
-    public function hapus($id)
+    // Tombol + dan - (selisih 1 atau -1)
+    public function ubah(Request $request, string $kunci)
     {
-        $keranjang = session('keranjang', []);
-        unset($keranjang[$id]);
-        session(['keranjang' => $keranjang]);
+        $data = $request->validate(['selisih' => 'required|integer|in:-1,1']);
 
-        return redirect()->route('keranjang.index');
+        Keranjang::ubah($kunci, (int) $data['selisih']);
+
+        return back();
+    }
+
+    // Tombol - di kartu menu: kurangi baris terakhir milik menu tersebut
+    public function kurangiMenu(Request $request)
+    {
+        $data = $request->validate(['menu_id' => 'required|integer']);
+
+        $baris = Keranjang::isi()->last(fn ($item) => $item->menu->id === (int) $data['menu_id']);
+
+        if ($baris) {
+            Keranjang::ubah($baris->kunci, -1);
+        }
+
+        return back();
+    }
+
+    public function hapus(string $kunci)
+    {
+        Keranjang::hapus($kunci);
+
+        return back();
+    }
+
+    public function kosongkan()
+    {
+        Keranjang::kosongkan();
+
+        return back();
+    }
+
+    // Simpan nama pemesan dan catatan, lalu lanjut ke pembayaran
+    public function lanjut(Request $request)
+    {
+        $data = $request->validate([
+            'nama_pemesan' => 'required|string|max:60',
+            'catatan' => 'nullable|string|max:255',
+        ], [
+            'nama_pemesan.required' => 'Isi nama pemesan dulu ya, biar gampang dipanggil.',
+        ]);
+
+        session(['pemesan' => $data]);
+
+        if (! session('meja')) {
+            return back()->with('toast', 'Pilih mejamu dulu di bagian atas');
+        }
+
+        return redirect()->route('pembayaran.index');
+    }
+
+    // Pilihan yang dikirim browser dicocokkan dengan opsi di database
+    private function opsiSah(Menu $menu, array $dipilih): array
+    {
+        $sah = [];
+
+        foreach ($menu->grupOpsi() as $grup) {
+            $cocok = array_values(array_intersect(array_column($grup['pilihan'], 'nama'), $dipilih));
+
+            if ($grup['wajib'] && count($cocok) !== 1) {
+                throw ValidationException::withMessages([
+                    'opsi' => 'Pilih ' . strtolower($grup['nama']) . ' dulu ya.',
+                ]);
+            }
+
+            array_push($sah, ...$cocok);
+        }
+
+        return $sah;
     }
 }
