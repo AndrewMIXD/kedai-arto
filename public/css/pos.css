@@ -644,3 +644,315 @@ input:focus { outline: none; border-color: var(--burgundy-700); box-shadow: 0 0 
 @media (max-width: 720px) {
     .beranda { --tepi: 16px; }
 }
+/* ---------- Kelola menu admin ---------- */
+.kelola-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.status-banner {
+    padding: 14px 20px;
+    border: 1px solid var(--sand-300);
+    border-radius: 16px;
+    background: var(--sand-50);
+    color: var(--burgundy-700);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kelola-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.kelola-kiri {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.kelola-filter-kartu {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 24px;
+    background: var(--sand-50);
+    border: 1px solid var(--sand-300);
+}
+
+.kelola-kategori {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.kelola-kategori .pil {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 13px;
+}
+
+.kelola-cari-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.kelola-cari-input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--sand-300);
+    border-radius: 999px;
+    background: var(--sand-100);
+    color: var(--burgundy-700);
+    font-size: 14px;
+}
+
+.kelola-reset {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--sand-300);
+    border-radius: 999px;
+    background: var(--sand-100);
+    color: var(--burgundy-400);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kelola-daftar {
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--sand-50);
+    border: 1px solid var(--sand-300);
+}
+
+.kelola-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+}
+
+.kelola-item + .kelola-item {
+    border-top: 1px solid var(--sand-200);
+}
+
+.kelola-item-kiri {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    flex: 1;
+}
+
+.kelola-thumb {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--sand-200);
+    color: var(--burgundy-700);
+}
+
+.kelola-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.kelola-info {
+    min-width: 0;
+}
+
+.kelola-nama-baris {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.kelola-nama-baris h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--burgundy-900);
+}
+
+.kelola-sub {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--burgundy-400);
+}
+
+.kelola-item-kanan {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: none;
+}
+
+.kelola-harga {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--burgundy-900);
+    white-space: nowrap;
+}
+
+.kelola-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--sand-200);
+    color: var(--burgundy-400);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kelola-toggle.aktif {
+    background: var(--burgundy-100);
+    color: var(--burgundy-700);
+}
+
+.kelola-toggle-track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 28px;
+    height: 16px;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--burgundy-300);
+}
+
+.kelola-toggle.aktif .kelola-toggle-track {
+    background: var(--burgundy-700);
+}
+
+.kelola-toggle-knob {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--sand-50);
+    transition: transform .2s ease;
+}
+
+.kelola-toggle.aktif .kelola-toggle-knob {
+    transform: translateX(12px);
+}
+
+.kelola-edit-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    color: var(--burgundy-400);
+}
+
+.kelola-edit-btn:hover {
+    background: var(--sand-200);
+    color: var(--burgundy-700);
+}
+
+.kelola-kosong {
+    padding: 36px 20px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--burgundy-400);
+}
+
+.kelola-qris {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border-radius: 24px;
+    background: var(--sand-50);
+    border: 1px solid var(--sand-300);
+}
+
+.kelola-qris h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--burgundy-900);
+}
+
+.kelola-qris-kotak {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--sand-100);
+    text-align: center;
+}
+
+.kelola-qris-kotak img {
+    width: 168px;
+    height: 168px;
+    object-fit: contain;
+    background: var(--sand-50);
+    padding: 8px;
+    border-radius: 12px;
+}
+
+.kelola-qris-placeholder {
+    display: grid;
+    place-items: center;
+    width: 168px;
+    height: 168px;
+    border: 1px dashed var(--burgundy-300);
+    border-radius: 12px;
+    background: var(--sand-50);
+    color: var(--burgundy-400);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.kelola-qris-nama {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--burgundy-700);
+}
+
+.kelola-qris-tombol {
+    width: 100%;
+    min-height: 42px;
+    font-size: 13px;
+}
+
+@media (max-width: 960px) {
+    .kelola-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .kelola-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .kelola-item-kanan {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
