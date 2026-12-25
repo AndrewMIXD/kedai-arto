@@ -99,3 +99,5 @@ Route::view('/masukan/terima-kasih', 'terima-kasih');
 Route::post('/masukan', [MasukanController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('masukan.store');
+// masukan form
+    Route::view('/masukan', 'masukan')->name('masukan.create');
