@@ -91,3 +91,6 @@ Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])-
 // Register - Jeki 
 Route::view('/register', 'register')->name('register');
 Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register'])->middleware('throttle:5,1');
+
+// Terima_Kasih - Jeki
+Route::view('/masukan/terima-kasih', 'terima-kasih');
