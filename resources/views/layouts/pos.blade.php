@@ -41,7 +41,7 @@
                     <p class="meja-catatan">Nomor meja ada di stiker pada mejamu.</p>
                 </div>
             </div>
-
+<a href="{{ route('masukan.create') }}" class="pil">Masukan</a>
             <a href="{{ route('cari') }}" class="tombol-bulat" aria-label="Cari menu">
                 <x-ikon nama="magnifying-glass" />
             </a>
@@ -56,7 +56,7 @@
                     <button type="submit" class="pil">Keluar</button>
                 </form>
             @endauth
-            
+
             <a href="{{ route('keranjang.index') }}" @class(['pil', 'pil-keranjang', 'aktif' => request()->routeIs('keranjang.*') && $jumlahKeranjang])>
                 <x-ikon nama="shopping-cart" />
                 <span>Keranjang</span>
