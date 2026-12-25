@@ -45,7 +45,18 @@
             <a href="{{ route('cari') }}" class="tombol-bulat" aria-label="Cari menu">
                 <x-ikon nama="magnifying-glass" />
             </a>
+                       @guest
+                <a href="/login" class="pil">Masuk</a>
+                <a href="/register" class="pil">Daftar</a>
+            @endguest
 
+            @auth
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="pil">Keluar</button>
+                </form>
+            @endauth
+            
             <a href="{{ route('keranjang.index') }}" @class(['pil', 'pil-keranjang', 'aktif' => request()->routeIs('keranjang.*') && $jumlahKeranjang])>
                 <x-ikon nama="shopping-cart" />
                 <span>Keranjang</span>

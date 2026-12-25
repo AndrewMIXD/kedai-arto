@@ -82,3 +82,12 @@ Route::prefix('api')->group(function () {
     Route::get('/menu', [ApiMenuController::class, 'index']);
     Route::get('/pesanan/{pesanan}', [ApiPesananController::class, 'show']);
 });
+
+// Auth - Jeki
+Route::view('/login', 'login')->name('login');
+Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Register - Jeki 
+Route::view('/register', 'register')->name('register');
+Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register'])->middleware('throttle:5,1');
