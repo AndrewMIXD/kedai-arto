@@ -13,6 +13,7 @@ use App\Http\Controllers\PesananController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\QrisController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MasukanController;
 
 // Halaman customer
 Route::get('/', [HomeController::class, 'index'])->name('beranda');
@@ -94,3 +95,7 @@ Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register
 
 // Terima_Kasih - Jeki
 Route::view('/masukan/terima-kasih', 'terima-kasih');
+// Masukan - Jeki
+Route::post('/masukan', [MasukanController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('masukan.store');
