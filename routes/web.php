@@ -13,6 +13,8 @@ use App\Http\Controllers\PesananController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\QrisController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MasukanController;
+use App\Http\Controllers\Admin\MasukanController as AdminMasukanController;
 
 // Halaman customer
 Route::get('/', [HomeController::class, 'index'])->name('beranda');
@@ -49,13 +51,14 @@ Route::get('/pesanan/{pesanan}', [PesananController::class, 'status'])->name('pe
 Route::get('/kasir', [KasirMasukController::class, 'form'])->name('kasir.masuk');
 Route::post('/kasir', [KasirMasukController::class, 'masuk'])->name('kasir.proses');
 Route::post('/kasir/keluar', [KasirMasukController::class, 'keluar'])->name('kasir.keluar');
-Route::redirect('/login', '/kasir')->name('login');
 
 // Antrean pesanan, kelola menu, QRIS, dan promo: khusus admin
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/pesanan', [PesananController::class, 'adminIndex'])->name('pesanan');
-
+        Route::get('/masukan', [AdminMasukanController::class, 'index'])->name('masukan.index');
+    Route::patch('/masukan/{masukan}/selesai', [AdminMasukanController::class, 'selesai'])->name('masukan.selesai');
     Route::post('/pesanan/{pesanan}/konfirmasi', [PesananController::class, 'konfirmasi'])->name('pesanan.konfirmasi');
+        Route::delete('/masukan/{masukan}', [AdminMasukanController::class, 'destroy'])->name('masukan.destroy');
     Route::post('/pesanan/{pesanan}/tolak', [PesananController::class, 'tolak'])->name('pesanan.tolak');
     Route::post('/pesanan/{pesanan}/diproses', [PesananController::class, 'diproses'])->name('pesanan.diproses');
     Route::post('/pesanan/{pesanan}/siap', [PesananController::class, 'siap'])->name('pesanan.siap');
@@ -82,3 +85,20 @@ Route::prefix('api')->group(function () {
     Route::get('/menu', [ApiMenuController::class, 'index']);
     Route::get('/pesanan/{pesanan}', [ApiPesananController::class, 'show']);
 });
+
+// Auth - Jeki
+Route::view('/login', 'login')->name('login');
+Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Register - Jeki 
+Route::view('/register', 'register')->name('register');
+Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register'])->middleware('throttle:5,1');
+
+// Terima_Kasih - Jeki
+Route::view('/masukan/terima-kasih', 'terima-kasih');
+// Masukan - Jeki
+Route::post('/masukan', [MasukanController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('masukan.store');
+Route::view('/masukan', 'masukan')->name('masukan.create');
