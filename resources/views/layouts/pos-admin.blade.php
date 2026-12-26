@@ -20,6 +20,9 @@
         <a href="{{ route('admin.promo.index') }}" @class(['pil', 'aktif' => request()->routeIs('admin.promo.*')])>
             <x-ikon nama="ticket" :ukuran="20" /> Promo
         </a>
+        <a href="{{ route('admin.masukan.index') }}" @class(['pil', 'aktif' => request()->routeIs('admin.masukan.*')])>
+            <x-ikon nama="ticket" :ukuran="20" /> Masukan
+        </a>
     </nav>
 
     <form action="{{ route('kasir.keluar') }}" method="POST" onsubmit="return confirm('Keluar dari kasir?')">
