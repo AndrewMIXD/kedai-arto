@@ -11,6 +11,7 @@
                 <th style="padding:8px;">Rating</th>
                 <th style="padding:8px;">Masukan</th>
                 <th style="padding:8px;">Status</th>
+                <th style="padding:8px;">Aksi</th>
             </tr>
         </thead>
         <tbody>
@@ -21,10 +22,19 @@
                     <td style="padding:8px;">{{ $masukan->rating }} ★</td>
                     <td style="padding:8px; overflow-wrap:anywhere;">{{ $masukan->isi }}</td>
                     <td style="padding:8px;">{{ ucfirst($masukan->status) }}</td>
+                    <td style="padding:8px;">
+    @if ($masukan->status !== 'selesai')
+        <form action="{{ route('admin.masukan.selesai', $masukan) }}" method="POST">
+            @csrf
+            @method('PATCH')
+            <button type="submit" class="pil">Selesai</button>
+        </form>
+    @endif
+</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" style="padding:16px; text-align:center;">Belum ada masukan.</td>
+                    <td colspan="6" style="padding:16px; text-align:center;">Belum ada masukan.</td>
                 </tr>
             @endforelse
         </tbody>

@@ -13,4 +13,13 @@ class MasukanController extends Controller
 
         return view('admin.masukan', compact('daftarMasukan'));
     }
+        public function selesai(Masukan $masukan)
+    {
+        $masukan->update([
+            'status' => 'selesai',
+            'ditangani_oleh' => auth()->id(),
+        ]);
+
+        return back();
+    }
 }

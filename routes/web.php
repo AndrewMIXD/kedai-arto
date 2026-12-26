@@ -57,7 +57,7 @@ Route::redirect('/login', '/kasir')->name('login');
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/pesanan', [PesananController::class, 'adminIndex'])->name('pesanan');
         Route::get('/masukan', [AdminMasukanController::class, 'index'])->name('masukan.index');
-
+    Route::patch('/masukan/{masukan}/selesai', [AdminMasukanController::class, 'selesai'])->name('masukan.selesai');
     Route::post('/pesanan/{pesanan}/konfirmasi', [PesananController::class, 'konfirmasi'])->name('pesanan.konfirmasi');
     Route::post('/pesanan/{pesanan}/tolak', [PesananController::class, 'tolak'])->name('pesanan.tolak');
     Route::post('/pesanan/{pesanan}/diproses', [PesananController::class, 'diproses'])->name('pesanan.diproses');
