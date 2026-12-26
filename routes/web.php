@@ -14,6 +14,7 @@ use App\Http\Controllers\PromoController;
 use App\Http\Controllers\QrisController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MasukanController;
+use App\Http\Controllers\Admin\MasukanController as AdminMasukanController;
 
 // Halaman customer
 Route::get('/', [HomeController::class, 'index'])->name('beranda');
@@ -55,6 +56,7 @@ Route::redirect('/login', '/kasir')->name('login');
 // Antrean pesanan, kelola menu, QRIS, dan promo: khusus admin
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/pesanan', [PesananController::class, 'adminIndex'])->name('pesanan');
+        Route::get('/masukan', [AdminMasukanController::class, 'index'])->name('masukan.index');
 
     Route::post('/pesanan/{pesanan}/konfirmasi', [PesananController::class, 'konfirmasi'])->name('pesanan.konfirmasi');
     Route::post('/pesanan/{pesanan}/tolak', [PesananController::class, 'tolak'])->name('pesanan.tolak');
