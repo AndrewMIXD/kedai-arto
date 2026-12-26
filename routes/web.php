@@ -59,6 +59,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::get('/masukan', [AdminMasukanController::class, 'index'])->name('masukan.index');
     Route::patch('/masukan/{masukan}/selesai', [AdminMasukanController::class, 'selesai'])->name('masukan.selesai');
     Route::post('/pesanan/{pesanan}/konfirmasi', [PesananController::class, 'konfirmasi'])->name('pesanan.konfirmasi');
+        Route::delete('/masukan/{masukan}', [AdminMasukanController::class, 'destroy'])->name('masukan.destroy');
     Route::post('/pesanan/{pesanan}/tolak', [PesananController::class, 'tolak'])->name('pesanan.tolak');
     Route::post('/pesanan/{pesanan}/diproses', [PesananController::class, 'diproses'])->name('pesanan.diproses');
     Route::post('/pesanan/{pesanan}/siap', [PesananController::class, 'siap'])->name('pesanan.siap');
@@ -101,9 +102,4 @@ Route::view('/masukan/terima-kasih', 'terima-kasih');
 Route::post('/masukan', [MasukanController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('masukan.store');
-// masukan form
-    Route::view('/masukan', 'masukan')->name('masukan.create');
-    // Masukan Selesai - Jeki
-    Route::patch('/masukan/{masukan}/selesai', [AdminMasukanController::class, 'selesai'])->name('masukan.selesai');
-    // Masukan Destroy - Jeki
-    Route::delete('/masukan/{masukan}', [AdminMasukanController::class, 'destroy'])->name('masukan.destroy');
+Route::view('/masukan', 'masukan')->name('masukan.create');
