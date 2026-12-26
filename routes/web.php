@@ -51,7 +51,6 @@ Route::get('/pesanan/{pesanan}', [PesananController::class, 'status'])->name('pe
 Route::get('/kasir', [KasirMasukController::class, 'form'])->name('kasir.masuk');
 Route::post('/kasir', [KasirMasukController::class, 'masuk'])->name('kasir.proses');
 Route::post('/kasir/keluar', [KasirMasukController::class, 'keluar'])->name('kasir.keluar');
-Route::redirect('/login', '/kasir')->name('login');
 
 // Antrean pesanan, kelola menu, QRIS, dan promo: khusus admin
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
