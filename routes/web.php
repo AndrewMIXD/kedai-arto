@@ -103,3 +103,7 @@ Route::post('/masukan', [MasukanController::class, 'store'])
     ->name('masukan.store');
 // masukan form
     Route::view('/masukan', 'masukan')->name('masukan.create');
+    // Masukan Selesai - Jeki
+    Route::patch('/masukan/{masukan}/selesai', [AdminMasukanController::class, 'selesai'])->name('masukan.selesai');
+    // Masukan Destroy - Jeki
+    Route::delete('/masukan/{masukan}', [AdminMasukanController::class, 'destroy'])->name('masukan.destroy');

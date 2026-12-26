@@ -22,4 +22,10 @@ class MasukanController extends Controller
 
         return back();
     }
+    public function destroy(Masukan $masukan)
+    {
+        $masukan->delete();
+
+        return back();
+    }
 }

@@ -30,6 +30,12 @@
             <button type="submit" class="pil">Selesai</button>
         </form>
     @endif
+    <form action="{{ route('admin.masukan.destroy', $masukan) }}" method="POST"
+    onsubmit="return confirm('Hapus masukan ini?')">
+    @csrf
+    @method('DELETE')
+    <button type="submit" class="pil">Hapus</button>
+</form>
 </td>
                 </tr>
             @empty
