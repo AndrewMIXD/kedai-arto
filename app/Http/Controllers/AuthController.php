@@ -18,7 +18,10 @@ class AuthController extends Controller
         'password' => ['required', 'min:8', 'confirmed'],
     ]);
 
-    Auth::login(User::create($data)); // password otomatis di-hash
+   $user = User::create($data); // password otomatis di-hash
+$user->forceFill(['role' => 'pelanggan'])->save();
+Auth::login($user); // password otomatis di-hash
+
     $request->session()->regenerate();
 
     return redirect('/');
