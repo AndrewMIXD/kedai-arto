@@ -7,10 +7,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Menu extends Model
 {
-    // Menu yang dihapus tetap disimpan supaya riwayat pesanan tidak rusak
+    
     use SoftDeletes;
 
-    // Ganti kalau nama tabel di migration berbeda (misal 'menus')
+    
     protected $table = 'menu';
 
     public const KATEGORI = [
