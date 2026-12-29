@@ -6,7 +6,7 @@
     $labelKategori = [
         'kopi' => 'Kopi',
         'non-kopi' => 'Non-Kopi',
-        'makanan' => 'Makanan',
+        'makanan' => 'Makanan',     
         'snack' => 'Snack',
         'bakso' => 'Bakso',
     ];
